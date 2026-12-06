@@ -1,0 +1,32 @@
+schema_version: 1
+runtime: transform
+id: clean-links
+chip: clean-links
+title: Clean tracking links
+icon: link
+description: Strips utm_*, fbclid, gclid and other click-tracking parameters from pasted links, on this device, before you share them.
+placeholder_examples:
+  - https://shop.example.com/item?id=42&utm_source=newsletter&fbclid=AbC123
+emits: Generic
+recognize:
+  patterns:
+    - regex: "https?://\\S+[?&](utm_[A-Za-z0-9_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|mc_cid|mc_eid|igsh|igshid|yclid|ttclid|twclid|li_fat_id|_hsenc|_hsmi|mkt_tok)="
+  confidence: ambient
+transform:
+  pipe:
+    # 1. Drop each tracking parameter together with the "&" that follows it.
+    - replace:
+        from: "\\b(utm_[A-Za-z0-9_]+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|mc_cid|mc_eid|igsh|igshid|yclid|ttclid|twclid|li_fat_id|_hsenc|_hsmi|mkt_tok)=[^&#\\s]*&?"
+        to: ""
+        flags: "g"
+    # 2. Tidy a dangling "?" or "&" left before a #fragment, whitespace or end of line.
+    - replace:
+        from: "[?&]+(#|\\s|$)"
+        to: "$1"
+        flags: "gm"
+    - lines
+    - trim
+    - dedupe
+presentation:
+  widget: list
+  title_field: line

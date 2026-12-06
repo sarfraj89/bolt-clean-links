@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "id": "clean-links",
+  "title": "Clean tracking links",
+  "role": "Anyone who pastes links into chat, email, docs or AI prompts",
+  "saves": "Hand-deleting utm_ and click-ID junk before sharing a link",
+  "summary": "Paste one or many links; get them back without utm_*, fbclid, gclid and similar trackers, processed on-device.",
+  "author": {
+    "name": "Sarfraj Khan",
+    "link": "https://github.com/sarfraj89`"
+  },
+  "tier": 2,
+  "permissions": ["reads_launcher_input", "copies_to_clipboard"],
+  "tests": [
+    {
+      "kind": "transform",
+      "target": "clean-links",
+      "input": "https://shop.example.com/item?utm_source=news&utm_medium=email&id=42\nhttps://blog.example.com/post?id=7&fbclid=AbC123\nhttps://example.com/page?gclid=XyZ&ref=home#section",
+      "expect": "https://shop.example.com/item?id=42\nhttps://blog.example.com/post?id=7\nhttps://example.com/page?ref=home#section"
+    },
+    {
+      "kind": "transform",
+      "target": "clean-links",
+      "input": "https://example.com/a?utm_campaign=x\nhttps://example.com/b?utm_source=y#top\nhttps://example.com/c?q=utm",
+      "expect": "https://example.com/a\nhttps://example.com/b#top\nhttps://example.com/c?q=utm"
+    },
+    {
+      "kind": "transform",
+      "target": "clean-links",
+      "input": "  https://example.com/x?id=1&msclkid=abc  \nhttps://example.com/x?id=1&mc_eid=def",
+      "expect": "https://example.com/x?id=1"
+    }
+  ]
+}
